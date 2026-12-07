@@ -104,5 +104,8 @@
    "cover": "full"
   }
  ],
- "news": []
+ "news": [],
+ "covers": {
+  "brothers-karamazov": "full"
+ }
 }
