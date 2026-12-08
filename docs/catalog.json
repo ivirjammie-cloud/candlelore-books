@@ -134,6 +134,30 @@
    "release": "2026-12-07",
    "cover": "full",
    "free": true
+  },
+  {
+   "slug": "thirteen-seals",
+   "title": "The Thirteen Seals",
+   "author": "Jammie Ivir",
+   "year": "2026",
+   "cat": "Horror",
+   "about": "Rome, 1870. Thirteen seals. One hundred nights. No one who knows the truth survives. A Candlelore original horror novel by Jammie Ivir.",
+   "chapters": [],
+   "cover": "full",
+   "announced": "2026-12-08",
+   "release": "soon"
+  },
+  {
+   "slug": "gear-between-ages",
+   "title": "The Gear Between Ages",
+   "author": "Jammie Ivir",
+   "year": "2026",
+   "cat": "Sci-Fi",
+   "about": "A mechatronics engineer. A bronze Gear. Every age of history is a door, and every door has a price. A Candlelore original time-travel thriller by Jammie Ivir.",
+   "chapters": [],
+   "cover": "full",
+   "announced": "2026-12-08",
+   "release": "soon"
   }
  ],
  "news": [],
