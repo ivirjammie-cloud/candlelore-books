@@ -154,6 +154,8 @@ def build(text: str, cfg: dict):
     global cfg_drop_para
     cfg_drop_para = cfg.get('drop_para')
     text = strip_notes(text)
+    for a, b in cfg.get('replace', []):      # fix a damaged word in the source (e.g. a lost drop capital)
+        text = re.sub(a, b, text, count=1, flags=re.M)
     if cfg.get('inline'):
         text = re.sub(cfg['inline'], '', text)
     lines = text.split('\n')
@@ -190,7 +192,7 @@ def build(text: str, cfg: dict):
     for n, i in enumerate(heads):
         j = heads[n + 1] if n + 1 < len(heads) else len(lines)
         head = lines[i].strip()
-        k = i + 1
+        k = i + 1 if not cfg.get('keep_head') else i
         if cfg.get('head_wrap') == 'block':      # heading block of up to 3 lines, ended by a blank line
             m = k
             while m < j and lines[m].strip() and m - k < 3:

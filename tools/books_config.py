@@ -315,3 +315,49 @@ CONFIG.update({
         sec_title=lambda h: re.sub(r'^PART (I+):\s+(.+)$', r'Part \1', h),
         title=lambda h, s: re.sub(r'^Section (\d+)\.\s+(.+)$', r'Section \1 · \2', h)),
 })
+
+HANS = ["Hans and Gretel", "Holland", "The Silver Skates", "Hans and Gretel Find a Friend", "Shadows in the Home", "Sunbeams",
+        "Hans Has His Way", "Introducing Jacob Poot and His Cousin", "The Festival of Saint Nicholas",
+        "What the Boys Saw and Did in Amsterdam", "Big Manias and Little Oddities", "On the Way to Haarlem", "A Catastrophe", "Hans",
+        "Homes", "Haarlem--The Boys Hear Voices", "The Man with Four Heads", "Friends in Need", "On the Canal",
+        "Jacob Poot Changes the Plan", "Mynheer Kleef and His Bill of Fare", "The Red Lion Becomes Dangerous", "Before the Court",
+        "The Beleaguered Cities", "Leyden", "The Palace in the Wood", "The Merchant Prince and the Sister-Princess",
+        "Through the Hague", "A Day of Rest", "Homeward Bound", "Boys and Girls", "The Crisis", "Gretel and Hilda", "The Awakening",
+        "Bones and Tongues", "A New Alarm", "The Father’s Return", "The Thousand Guilders", "Glimpses", "Looking for Work",
+        "The Fairy Godmother", "The Mysterious Watch", "A Discovery", "The Race", "Joy in the Cottage",
+        "Mysterious Disappearance of Thomas Higgs", "Broad Sunshine", "Conclusion"]
+DOLW = {'FIRST': 1, 'SECOND': 2, 'THIRD': 3, 'FOURTH': 4, 'FIFTH': 5, 'SIXTH': 6, 'SEVENTH': 7, 'EIGHTH': 8, 'NINTH': 9,
+        'TENTH': 10, 'ELEVENTH': 11, 'TWELFTH': 12, 'THIRTEENTH': 13, 'FOURTEENTH': 14, 'FIFTEENTH': 15, 'SIXTEENTH': 16,
+        'SEVENTEENTH': 17, 'EIGHTEENTH': 18, 'NINETEENTH': 19, 'TWENTIETH': 20, 'TWENTY-FIRST': 21, 'LAST': 21}
+
+
+def hans_chapters():
+    n = {'i': 0}
+
+    def f(h, s):
+        n['i'] += 1
+        return f"Chapter {n['i']} · {h.replace('--', ' — ')}"
+    return f
+
+
+CONFIG.update({
+    # ---------- Step J ----------
+    'gods-of-mars': dict(repo='The-Gods-of-Mars_64', start=r'^FOREWORD$', cut=[(r'^CONTENTS$', r'^CHAPTER I$', [])], chap=rf'^(FOREWORD|CHAPTER {R})$', sub=True,
+        title=lambda h, s: 'Foreword' if h == 'FOREWORD' else f'Chapter {h.split()[1]} · {title_case(s)}'),
+    'story-of-doctor-dolittle': dict(repo='The-Story-of-Doctor-Dolittle_501', end=r'^Transcriber’s Notes', start=r'^_THE FIRST CHAPTER_$', chap=r'^_THE [A-Z-]+ CHAPTER_$', sub=True,
+        title=lambda h, s: f'Chapter {DOLW[h.strip("_").split()[1]]} · {title_case(s)}'),
+    'anne-of-avonlea': dict(repo='Anne-of-Avonlea_47', start=r'^I$', chap=rf'^{R}$', sub=True, title=lambda h, s: f'Chapter {h} · {s}'),
+    'little-men': dict(repo='Little-Men_2788', start=r'^CHAPTER I\. NAT$', start_n=1, chap=rf'^CHAPTER {R}\. .+$', title=roman_title(sep=r'\.\s+')),
+    'what-katy-did': dict(repo='What-Katy-Did_8994', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$', sub=True),
+    'enchanted-castle': dict(repo='The-Enchanted-Castle_34219', start=r'^CHAPTER I$', end=r'^UNWIN BROTHERS', chap=rf'^CHAPTER {R}$'),
+    'hans-brinker': dict(repo='Hans-Brinker--Or-The-Silver-Skates_764', inline=r'\s?\*\{[^}]*\}', start=r'^Hans and Gretel$', start_n=1,
+        chap='^(' + '|'.join(re.escape(n) for n in HANS) + ')$', title=hans_chapters()),
+    'water-babies': dict(repo='The-Water-Babies--A-Fairy-Tale-for-a-Land-Baby_25564', start=r'^CHAPTER I$', end=r'^THE END$',
+        chap=rf'^CHAPTER {R}( AND LAST)?$', title=lambda h, s: 'Chapter ' + h.split()[1]),
+    'velveteen-rabbit': dict(repo='The-Velveteen-Rabbit_11757', replace=[(r'^HERE was once a velveteen rabbit', 'There was once a velveteen rabbit')], start=r'^There was once a velveteen rabbit', chap=r'^There was once a velveteen rabbit',
+        title=lambda h, s: 'The Velveteen Rabbit', keep_head=True),
+    'story-of-the-treasure-seekers': dict(repo='The-Story-of-the-Treasure-Seekers--13-Being-the-Adventures-of-the-Bastable-Children-in-Search-o__770',
+        start=r'^CHAPTER 1\. ', chap=r'^CHAPTER \d+\. .+$', title=roman_title(sep=r'\.\s+')),
+    'phoenix-and-the-carpet': dict(repo='The-Phoenix-and-the-Carpet_836', start=r'^CHAPTER 1\. THE EGG$', chap=r'^CHAPTER \d+\. .+$',
+        title=roman_title(sep=r'\.\s+')),
+})
