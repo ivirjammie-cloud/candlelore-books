@@ -603,3 +603,33 @@ def _oz_titles():
 
 
 CONFIG['marvelous-land-of-oz']['title'] = _oz_titles()
+
+
+NILS = ["THE BOY", "AKKA FROM KEBNEKAISE", "THE WONDERFUL JOURNEY OF NILS", "GLIMMINGE CASTLE", "THE GREAT CRANE DANCE ON KULLABERG", "IN RAINY WEATHER", "THE STAIRWAY WITH THE THREE STEPS", "BY RONNEBY RIVER", "KARLSKRONA", "THE TRIP TO OeLAND", "OeLAND'S SOUTHERN POINT", "THE BIG BUTTERFLY", "LITTLE KARL'S ISLAND", "TWO CITIES", "THE LEGEND OF SMALAND", "THE CROWS", "THE OLD PEASANT WOMAN", "FROM TABERG TO HUSKVARNA", "THE BIG BIRD LAKE", "ULVASA-LADY", "THE HOMESPUN CLOTH", "THE STORY OF KARR AND GRAYSKIN", "THE WIND WITCH", "THE BREAKING UP OF THE ICE", "THUMBIETOT AND THE BEARS", "THE FLOOD", "DUNFIN", "STOCKHOLM", "GORGO, THE EAGLE", "ON OVER GAeSTRIKLAND", "A DAY IN HAeLSINGLAND", "IN MEDELPAD", "A MORNING IN ANGERMANLAND", "WESTBOTTOM AND LAPLAND", "OSA, THE GOOSE GIRL, AND LITTLE MATS", "WITH THE LAPLANDERS", "HOMEWARD BOUND!", "LEGENDS FROM HAeRJEDALEN", "VERMLAND AND DALSLAND", "THE TREASURE ON THE ISLAND", "THE JOURNEY TO VEMMINGHOeG", "HOME AT LAST", "THE PARTING WITH THE WILD GEESE"]
+ARABIAN = ["The Arabian Nights", "The Story of the Merchant and the Genius", "The Story of the First Old Man and of the Hind", "The Story of the Second Old Man, and of the Two Black Dogs", "The Story of the Fisherman", "The Story of the Greek King and the Physician Douban", "The Story of the Husband and the Parrot", "The Story of the Vizir Who Was Punished", "The Story of the Young King of the Black Isles", "The Story of the Three Calenders, Sons of Kings,", "The Story of the First Calender, Son of a King", "The Story of the Envious Man and of Him Who Was Envied", "The Story of the Second Calendar, Son of a King", "The Story of the Third Calendar, Son of a King", "The Seven Voyages of Sindbad the Sailor", "First Voyage", "Second Voyage", "Third Voyage", "Fourth Voyage", "Fifth Voyage", "Sixth Voyage", "Seventh and Last Voyage", "The Little Hunchback", "The Story of the Barber's Fifth Brother", "The Story of the Barber's Sixth Brother", "The Adventures of Prince Camaralzaman and the Princess Badoura", "Noureddin and the Fair Persian", "Aladdin and the Wonderful Lamp", "The Adventures of Haroun-al-Raschid, Caliph of Bagdad", "The Story of the Blind Baba-Abdalla", "The Story of Sidi-Nouman", "The Story of Ali Colia, Merchant of Bagdad", "The Enchanted Horse", "The Story of Two Sisters Who Were Jealous of Their Younger Sister"]
+PARTO = {'FIRST': 'I', 'SECOND': 'II', 'THIRD': 'III'}
+
+CONFIG.update({
+    # ---------- Step T ----------
+    'babbitt': dict(repo='Babbitt_1156', inline=r'\s?\{illustration omitted[^}]*\}', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$', drop=rf'^{R}$'),
+    'wonderful-adventures-of-nils': dict(repo='The-Wonderful-Adventures-of-Nils_10935', start=r'^THE BOY$', end=r'^TABLE OF PRONUNCIATION$',
+        chap='^(' + '|'.join(re.escape(n) for n in NILS) + ')$',
+        title=lambda h, s: title_case(h.replace('Oe', 'Ö').replace('Ae', 'Ä').replace('OE', 'Ö')).replace('ö', 'ö')),
+    'sister-carrie': dict(repo='Sister-Carrie_5267', start=r'^CHAPTER I$', end=r'^THE END$', chap=rf'^CHAPTER {R}$', sub=True),
+    'arabian-nights': dict(repo='The-Arabian-Nights-Entertainments_128', start=r'^The Arabian Nights$', start_n=1, head_wrap='block',
+        chap='^(' + '|'.join(re.escape(n) for n in ARABIAN) + ')( and of Five Ladies of Bagdad)?$', title=lambda h, s: h.rstrip(',')),
+    'this-side-of-paradise': dict(repo='This-Side-of-Paradise_805', start=r'^BOOK ONE--', end=r'^Appendix: Production notes', sec=r'^BOOK (ONE|TWO)--.+$',
+        chap=r'^(CHAPTER \d+\. .+|INTERLUDE)$', noprefix=r'^Interlude', sec_title=lambda h: 'Book ' + {'ONE': '1', 'TWO': '2'}[h.split()[1].split('--')[0]],
+        title=lambda h, s: 'Interlude' if h == 'INTERLUDE' else re.sub(r'^CHAPTER (\d+)\. (.+)$', r'Chapter \1 · \2', h)),
+    'voyage-out': dict(repo='The-Voyage-Out_144', start=r'^Chapter I$', chap=rf'^Chapter {R}$'),
+    'dubliners': dict(repo='Dubliners_2814', start=r'^THE SISTERS$', start_n=-1,
+        chap=r'^(THE SISTERS|AN ENCOUNTER|ARABY|EVELINE|AFTER THE RACE|TWO GALLANTS|THE BOARDING HOUSE|A LITTLE CLOUD|COUNTERPARTS|CLAY|A PAINFUL CASE|IVY DAY IN THE COMMITTEE ROOM|A MOTHER|GRACE|THE DEAD)$',
+        title=lambda h, s: title_case(h)),
+    'portrait-of-the-artist': dict(repo='A-Portrait-of-the-Artist-as-a-Young-Man_4217', start=r'^Chapter I$', start_n=1, chap=rf'^Chapter {R}$'),
+    'sons-and-lovers': dict(repo='Sons-and-Lovers_217', start=r'^PART ONE$', end=r'^THE END$', sec=r'^PART (ONE|TWO)$', chap=rf'^CHAPTER {R}$', sub=True,
+        sec_title=lambda h: title_case(h)),
+    'martin-eden': dict(repo='Martin-Eden_1056', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$'),
+    'nostromo': dict(repo='Nostromo--A-Tale-of-the-Seaboard_2021', start=r'^PART FIRST THE SILVER OF THE MINE$', start_n=-1,
+        sec=r'^PART (FIRST|SECOND|THIRD) .+$', chap=r'^CHAPTER [A-Z-]+$',
+        sec_title=lambda h: 'Part ' + PARTO[h.split()[1]], title=lambda h, s: f'Chapter {NUMS[h.split()[1]]}'),
+})
