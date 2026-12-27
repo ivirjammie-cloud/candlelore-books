@@ -247,3 +247,29 @@ CONFIG.update({
     'house-of-mirth': dict(repo='The-House-of-Mirth_284', start=r'^BOOK ONE$', end=r'^THE END$', sec=r'^BOOK (ONE|TWO)$', chap=r'^Chapter \d+$',
         sec_title=lambda h: title_case(h)),
 })
+
+PARTN = {'ONE': 'I', 'TWO': 'II', 'THREE': 'III', 'FOUR': 'IV', 'FIVE': 'V', 'SIX': 'VI', 'SEVEN': 'VII'}
+
+CONFIG.update({
+    # ---------- Step H ----------
+    'my-antonia': dict(repo='My--ntonia_19810', start=r'^INTRODUCTION$', start_n=-1, end=r'^FOOTNOTES$', inline=r'\(\d\)',
+        sec=r'^BOOK [IV]+\s?—\s?.+$', chap=rf'^({R}|INTRODUCTION)$', noprefix=r'^Introduction$',
+        sec_title=lambda h: re.sub(r'^BOOK ([IV]+)\s?—\s?(.+)$', lambda m: f'Book {m.group(1)} · {title_case(m.group(2))}', h),
+        title=lambda h, s: 'Introduction' if h == 'INTRODUCTION' else 'Chapter ' + h),
+    'o-pioneers': dict(repo='O-Pioneers-_24', start=r'^PART I\. ', sec=r'^PART [IV]+\. .+$', chap=rf'^{R}$',
+        sec_title=lambda h: re.sub(r'^PART ([IV]+)\. (.+)$', r'Part \1 · \2', h), title=lambda h, s: 'Chapter ' + h),
+    'red-badge-of-courage': dict(repo='The-Red-Badge-of-Courage_73', start=r'^Chapter 1$', end=r'^THE END\.$', chap=r'^Chapter \d+$'),
+    'lord-jim': dict(repo='Lord-Jim_5658', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$', title=lambda h, s: 'Chapter ' + h.split()[1]),
+    'secret-agent': dict(repo='The-Secret-Agent--A-Simple-Tale_974', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$'),
+    'dead-souls': dict(repo='Dead-Souls_1081', start=r'^PART I$', end=r'^FOOTNOTES:$', sec=r'^PART I+$', chap=rf'^CHAPTER {R}$',
+        sec_title=lambda h: title_case(h)),
+    'resurrection': dict(repo='Resurrection_1938', start=r'^CHAPTER I\.$', sec=r'^BOOK [IV]+\.$', chap=rf'^CHAPTER {R}\.$', sub=True,
+        sec_title=lambda h: title_case(h.rstrip('.')), first_sec='Book I',
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")}' + (f' · {title_case(s)}' if s else '')),
+    'candide': dict(repo='Candide_19942', start=r'^I$', start_n=0, end=r'^FOOTNOTES:$', chap=rf'^{R}$', sub=True, sub_max=300,
+        title=lambda h, s: f'Chapter {h} · {title_case(s)}'),
+    'sorrows-of-young-werther': dict(repo='The-Sorrows-of-Young-Werther_2527', start=r'^PREFACE$', chap=r'^(PREFACE|BOOK II?\.?|THE EDITOR TO THE READER\.)$',
+        title=lambda h, s: title_case(h.rstrip('.')), rename={'Preface / Book I': 'Book I'}),
+    'germinal': dict(repo='Germinal_56528', start=r'^PART ONE$', sec=r'^PART [A-Z]+$', chap=rf'^CHAPTER {R}$',
+        sec_title=lambda h: 'Part ' + PARTN[h.split()[1]]),
+})

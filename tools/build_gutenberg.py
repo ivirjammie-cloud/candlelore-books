@@ -186,7 +186,7 @@ def build(text: str, cfg: dict):
     sec = find_heads(lines, cfg['sec'], bb) if cfg.get('sec') else []
     sec = [i for i in sec if i not in chap]
     heads = sorted(set(chap) | set(sec))
-    out, section, pending = [], '', None
+    out, section, pending = [], cfg.get('first_sec', ''), None
     for n, i in enumerate(heads):
         j = heads[n + 1] if n + 1 < len(heads) else len(lines)
         head = lines[i].strip()
@@ -245,6 +245,8 @@ def build(text: str, cfg: dict):
             out[-1]['paragraphs'] += pending[1]
         else:
             out.append({'title': pending[0], 'paragraphs': pending[1]})
+    for c in out:
+        c['title'] = cfg.get('rename', {}).get(c['title'], c['title'])
     if cfg.get('split'):      # a long text with no chapters of its own: parts of about this many words
         size, res = cfg['split'], []
         for c in out:
