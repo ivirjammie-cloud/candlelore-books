@@ -44,7 +44,8 @@ def body(text: str) -> str:
     end = re.search(r'^\*\*\* ?END OF', text, re.M | re.I)
     if not start:      # older files: the text starts after the "small print" licence block
         start = re.search(r'^\*END\*? ?THE SMALL PRINT.*$', text, re.M)
-        end = end or re.search(r'^\s*End of (the )?Project Gutenberg', text, re.M | re.I)
+        if start and not end:
+            end = re.compile(r'^\s*\*?End of (the )?Project Gutenberg|^\*Project Gutenberg Etext of', re.M | re.I).search(text, start.end())
     if not start or not end:
         raise SystemExit('markers not found')
     if start.group(0).startswith('***'):
@@ -166,6 +167,12 @@ def build(text: str, cfg: dict):
         if not hits:
             raise SystemExit('end not found')
         hi = hits[0]
+    toc = []
+    if cfg.get('toc'):      # chapter titles that are printed only in the contents list
+        a, b, entry = cfg['toc']
+        ia = next(i for i, l in enumerate(lines) if re.match(a, l.strip()))
+        ib = next(i for i, l in enumerate(lines) if i > ia and re.match(b, l.strip()))
+        toc = [re.match(entry, l.strip()).group('t').strip() for l in lines[ia:ib] if re.match(entry, l.strip())]
     lines = lines[lo:hi]
     for a, b, repl in cfg.get('cut', []):    # replace a stretch of lines (a contents list in the middle, a wrong heading)
         ia = next(i for i, l in enumerate(lines) if re.match(a, l.strip()))
@@ -182,7 +189,8 @@ def build(text: str, cfg: dict):
         head = lines[i].strip()
         k = i + 1
         if cfg.get('head_wrap'):      # heading that runs over onto the next line(s)
-            while k < j and lines[k].strip() and lines[k].strip().isupper() and len(lines[k].strip()) < 70:
+            while k < j and lines[k].strip() and len(lines[k].strip()) < 70 and (lines[k].strip().isupper()
+                    or cfg['head_wrap'] == 'any' and (k + 1 >= j or not lines[k + 1].strip())):
                 head += ' ' + lines[k].strip()
                 k += 1
         subtitle = ''
@@ -203,6 +211,9 @@ def build(text: str, cfg: dict):
                 continue
             title = section
         else:
+            if toc:
+                nchap = sum(1 for x in heads[:n + 1] if x not in sec)
+                subtitle = toc[nchap - 1]
             if cfg.get('title'):
                 title = cfg['title'](head, subtitle)
             else:
@@ -218,9 +229,13 @@ def build(text: str, cfg: dict):
         if words(paras) < cfg.get('min_words', 200):
             pending = (title, paras)
             continue
+        if subtitle and paras and len(paras) > 1 and re.sub(r'\W', '', paras[0]).lower() == re.sub(r'\W', '', subtitle).lower():
+            paras = paras[1:]      # the chapter title printed again above the text
         # small capitals at the start of a chapter ("THE suburb of ...") -> "The suburb of ..."
         paras[0] = re.sub(r'^([“"‘\']?)([A-Z])([A-Z’\']+)(?=[\s,;—-]+[a-z])', lambda m: m.group(1) + m.group(2) + m.group(3).lower(), paras[0])
         out.append({'title': title, 'paragraphs': paras})
+    if toc and len(toc) != len(chap):
+        raise SystemExit(f'contents list has {len(toc)} titles, text has {len(chap)} chapters')
     if pending:
         if out:
             out[-1]['paragraphs'] += pending[1]

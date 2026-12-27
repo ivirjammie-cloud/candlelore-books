@@ -100,3 +100,34 @@ CONFIG.update({
     'david-copperfield': dict(repo='David-Copperfield_766', start=r'^CHAPTER 1\. I AM BORN$', start_n=0,
         chap=r'^CHAPTER \d+\. .+$', head_wrap=True, title=chapter_with_title(r'^CHAPTER (?P<n>\d+)\. (?P<t>.+)$')),
 })
+
+JSS = ['HOW THE WHALE GOT HIS THROAT', 'HOW THE CAMEL GOT HIS HUMP', 'HOW THE RHINOCEROS GOT HIS SKIN', 'HOW THE LEOPARD GOT HIS SPOTS',
+       'THE ELEPHANT’S CHILD', 'THE SING-SONG OF OLD MAN KANGAROO', 'THE BEGINNING OF THE ARMADILLOS', 'HOW THE FIRST LETTER WAS WRITTEN',
+       'HOW THE ALPHABET WAS MADE', 'THE CRAB THAT PLAYED WITH THE SEA', 'THE CAT THAT WALKED BY HIMSELF', 'THE BUTTERFLY THAT STAMPED']
+NUMW = {'ONE': '1', 'TWO': '2', 'THREE': '3', 'FOUR': '4', 'FIVE': '5', 'SIX': '6'}
+
+CONFIG.update({
+    # ---------- Step C ----------
+    'silas-marner': dict(repo='Silas-Marner_550', start=r'^PART ONE$', sec=r'^PART (ONE|TWO)$', chap=rf'^(CHAPTER {R}|CONCLUSION\.?)$',
+        noprefix=r'^Conclusion$', sec_title=lambda h: title_case(h)),
+    'mill-on-the-floss': dict(repo='The-Mill-on-the-Floss_6688', start=r'^Book I$', sec=rf'^Book {R}$', chap=rf'^Chapter {R}$', sub=True,
+        sec_title=lambda h: h),
+    'return-of-the-native': dict(repo='The-Return-of-the-Native_122', start=r'^BOOK ONE -- ', sec=r'^BOOK [A-Z]+ -- .+$',
+        chap=r'^\d+--.+$', head_wrap='any', inline=r'(?<=\S)\(1\)|(?<=,)\s\(1\)', drop_para=r'^\(1\) ', sec_title=lambda h: 'Book ' + NUMW[h.split()[1]],
+        title=lambda h, s: re.sub(r'^(\d+)--(.+)$', lambda m: f'Chapter {m.group(1)} · {title_case(m.group(2))}', h)),
+    'notes-from-underground': dict(repo='Notes-from-the-Underground_600', start=r'^PART I$', sec=r'^PART I+$', chap=rf'^{R}$',
+        sec_title=lambda h: {'PART I': 'Part I · Underground', 'PART II': 'Part II · À Propos of the Wet Snow'}[h],
+        title=lambda h, s: h, drop=r'^(Underground|A Propos of the Wet Snow)$'),
+    'five-children-and-it': dict(repo='Five-Children-and-It_778', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$',
+        toc=(r'^CONTENTS$', r'^CHAPTER 1$', r'^\d+\.\s+(?P<t>.+)$')),
+    'heidi': dict(repo='Heidi_1448', start=rf'^CHAPTER I\. ', chap=rf'^CHAPTER {R}\.\s+.+$',
+        title=chapter_with_title(rf'^CHAPTER (?P<n>{R})\.\s+(?P<t>.+)$')),
+    'pollyanna': dict(repo='Pollyanna_1450', start=r'^CHAPTER I\. MISS POLLY$', chap=rf'^CHAPTER {R}\. .+$',
+        title=chapter_with_title(rf'^CHAPTER (?P<n>{R})\. (?P<t>.+)$')),
+    'rebecca-of-sunnybrook-farm': dict(repo='Rebecca-of-Sunnybrook-Farm_498', start=r'^REBECCA OF SUNNYBROOK FARM$', start_n=-1,
+        chap=rf'^{R}$', sub=True, title=lambda h, s: f'Chapter {h} · {title_case(s)}'),
+    'princess-and-the-goblin': dict(repo='The-Princess-and-the-Goblin_708', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$',
+        toc=(r'^CONTENTS$', r'^CHAPTER 1$', r'^\d+\.\s+(?P<t>.+)$')),
+    'just-so-stories': dict(repo='Just-So-Stories_2781', start=r'^HOW THE WHALE GOT HIS THROAT$', start_n=1,
+        chap='^(' + '|'.join(re.escape(n) for n in JSS) + ')$', title=story),
+})
