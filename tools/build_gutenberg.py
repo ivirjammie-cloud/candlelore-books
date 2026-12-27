@@ -162,7 +162,7 @@ def build(text: str, cfg: dict):
     lo, hi = 0, len(lines)
     if cfg.get('start'):
         hits = [i for i, l in enumerate(lines) if re.match(cfg['start'], l.strip())]
-        if len(hits) <= cfg.get('start_n', 0):
+        if not hits or len(hits) <= cfg.get('start_n', 0):
             raise SystemExit(f'start not found: {hits}')
         lo = hits[cfg.get('start_n', 0)]
     if cfg.get('end'):
@@ -192,7 +192,7 @@ def build(text: str, cfg: dict):
         head = lines[i].strip()
         k = i + 1
         if cfg.get('head_wrap'):      # heading that runs over onto the next line(s)
-            while k < j and lines[k].strip() and len(lines[k].strip()) < 70 and (lines[k].strip().isupper()
+            while k < j and lines[k].strip() and len(lines[k].strip()) < 90 and (lines[k].strip().isupper()
                     or cfg['head_wrap'] == 'any' and (k + 1 >= j or not lines[k + 1].strip())):
                 head += ' ' + lines[k].strip()
                 k += 1

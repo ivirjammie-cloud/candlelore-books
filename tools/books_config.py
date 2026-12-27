@@ -201,3 +201,27 @@ CONFIG.update({
     'coral-island': dict(repo='The-Coral-Island-A-Tale-of-the-Pacific-Ocean_646', start=r'^CHAPTER I\.$', chap=rf'^CHAPTER {R}\.$',
         title=lambda h, s: 'Chapter ' + h.split()[1].rstrip('.')),
 })
+
+ORDW = {'FIRST': 'I', 'SECOND': 'II', 'THIRD': 'III'}
+
+CONFIG.update({
+    # ---------- Step F ----------
+    'swiss-family-robinson': dict(repo='The-Swiss-Family-Robinson--or-Adventures-in-a-Desert-Island_11703', start=r'^CHAPTER I\.$', end=r'^CHRISTMAS$',
+        drop_para=r'^END OF THE FIRST PART OF THE JOURNAL\.$', chap=rf'^(CHAPTER {R}\.?|POSTSCRIPT BY THE EDITOR\.|CONCLUSION\.|POSTSCRIPT TWO YEARS AFTER\.)$', drop=r'^CONTINUATION OF THE JOURNAL\.$',
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")}' if h.startswith('CHAPTER') else title_case(h)),
+    'mysterious-island': dict(repo='The-Mysterious-Island_1268', start=r'^PART 1--', sec=r'^PART \d(--.+)?$', chap=r'^Chapter \d+$',
+        sec_title=lambda h: 'Part ' + h.split()[1][0]),
+    'from-the-earth-to-the-moon': dict(repo='From-the-Earth-to-the-Moon--and-Round-the-Moon_83', start=r'^CHAPTER I$', end=r'^ROUND THE MOON$',
+        chap=rf'^CHAPTER {R}$', sub=True),
+    'bleak-house': dict(repo='Bleak-House_1023', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$', sub=True),
+    'hard-times': dict(repo='Hard-Times_786', start=r'^BOOK THE FIRST$', start_n=-1, end=r'^FOOTNOTES$', sec=r'^BOOK THE [A-Z]+$', drop_para=r'^END OF THE [A-Z]+ BOOK$',
+        chap=rf'^CHAPTER {R}$', sub=True, sec_title=lambda h: 'Book ' + ORDW[h.split()[2]]),
+    'nicholas-nickleby': dict(repo='Nicholas-Nickleby_967', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$', sub=True, sub_max=500),
+    'pickwick-papers': dict(repo='The-Pickwick-Papers_580', start=r'^CHAPTER I\. THE PICKWICKIANS$', start_n=-1, head_wrap=True,
+        chap=rf'^CHAPTER {R}\. .+$', title=roman_title(sep=r'\.\s+')),
+    'vanity-fair': dict(repo='Vanity-Fair_599', start=r'^BEFORE THE CURTAIN$', chap=rf'^(CHAPTER {R}|BEFORE THE CURTAIN)$', sub=True,
+        title=lambda h, s: 'Before the Curtain' if h.startswith('BEFORE') else f'Chapter {h.split()[1]} · {s}'),
+    'barchester-towers': dict(repo='Barchester-Towers_3409', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$', sub=True),
+    'cranford': dict(repo='Cranford_394', start=r'^CHAPTER I—OUR SOCIETY$', start_n=-1, end=r'^PRINTED BY', chap=rf'^CHAPTER {R}—.+$',
+        title=roman_title(sep='—')),
+})
