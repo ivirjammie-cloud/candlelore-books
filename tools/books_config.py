@@ -434,3 +434,28 @@ CONFIG.update({
     'land-that-time-forgot': dict(repo='The-Land-That-Time-Forgot_551', start=r'^Chapter 1$', chap=r'^Chapter \d+$'),
     'old-curiosity-shop': dict(repo='The-Old-Curiosity-Shop_700', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$'),
 })
+
+CONFIG.update({
+    # ---------- Step N ----------
+    'the-possessed': dict(repo='The-Possessed--The-Devils-_8117', start=r'^PART I$', end=r'^THE END$', sec=r'^PART I+$',
+        chap=rf'^CHAPTER {R}\. .+$', head_wrap=True, sec_title=lambda h: title_case(h),
+        title=lambda h, s: roman_title(sep=r'\.\s+')(h.split('.  ')[0], s)),
+    'story-of-the-amulet': dict(repo='The-Story-of-the-Amulet_837', inline=r'\s?\[(Drawing|Hieroglyphics|Picture|Diagram)[^\]]*\]', start=r'^CHAPTER 1\. THE PSAMMEAD$', chap=r'^CHAPTER \d+\. .+$',
+        title=roman_title(sep=r'\.\s+')),
+    'mystery-of-a-hansom-cab': dict(repo='The-Mystery-of-a-Hansom-Cab_4223', start=r'^CHAPTER I\.$', chap=rf'^CHAPTER {R}\.$', sub=True,
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")} · {title_case(s)}'),
+    'wieland': dict(repo='Wieland--Or-The-Transformation--An-American-Tale_792', start=r'^Chapter I$', chap=rf'^Chapter {R}$'),
+    'under-the-greenwood-tree': dict(repo='Under-the-Greenwood-Tree--Or-The-Mellstock-Quire--13-A-Rural-Painting-of-the-Dutch-School_2662',
+        start=r'^PART THE FIRST', sec=r'^PART THE [A-Z]+(--|: ).+$', chap=rf'^CHAPTER {R}: .+$',
+        sec_title=lambda h: 'Part ' + {'FIRST': 'I', 'SECOND': 'II', 'THIRD': 'III', 'FOURTH': 'IV', 'FIFTH': 'V'}[re.split(r'--|:', h)[0].split()[2]],
+        title=roman_title(sep=r':\s+')),
+    'catriona': dict(repo='Catriona_589', start=r'^CATRIONA—Part I—', end=r'^Footnotes$', sec=r'^(CATRIONA—Part I|PART II)—.+$', chap=rf'^(CHAPTER {R}—.+|CONCLUSION)$',
+        noprefix=r'^Conclusion$', sec_title=lambda h: 'Part II' if h.startswith('PART II') else 'Part I',
+        title=lambda h, s: 'Conclusion' if h == 'CONCLUSION' else roman_title(sep='—')(h, s)),
+    'robur-the-conqueror': dict(repo='Robur-the-Conqueror_3808', drop_para=r'^—End of Voyage', start=r'^Chapter I$', chap=rf'^Chapter {R}$', sub=True),
+    'adam-bede': dict(repo='Adam-Bede_507', start=r'^Book One$', end=r'^SELECTED BIBLIOGRAPHY$', sec=r'^Book [A-Z][a-z]+$',
+        chap=rf'^(Chapter {R}|Epilogue)$', sub=True, noprefix=r'^Epilogue'),
+    'poor-folk': dict(repo='Poor-Folk_2302', replace=[(r'^April 8th$', '@@START@@\n\nApril 8th')], start=r'^@@START@@$', chap=r'^@@START@@$',
+        title=lambda h, s: 'Poor Folk', split=6000),
+    'little-lord-fauntleroy': dict(repo='Little-Lord-Fauntleroy_479', start=r'^I$', chap=rf'^{R}$', title=lambda h, s: 'Chapter ' + h),
+})
