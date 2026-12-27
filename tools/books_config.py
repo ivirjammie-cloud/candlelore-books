@@ -225,3 +225,25 @@ CONFIG.update({
     'cranford': dict(repo='Cranford_394', start=r'^CHAPTER I—OUR SOCIETY$', start_n=-1, end=r'^PRINTED BY', chap=rf'^CHAPTER {R}—.+$',
         title=roman_title(sep='—')),
 })
+
+PARTW = {'First': 'I', 'Second': 'II', 'Third': 'III', 'Fourth': 'IV', 'Fifth': 'V', 'Sixth': 'VI'}
+
+CONFIG.update({
+    # ---------- Step G ----------
+    'wives-and-daughters': dict(repo='Wives-and-Daughters_4274', start=r'^CHAPTER I\.$', chap=rf'^CHAPTER {R}\.$', sub=True,
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")} · {title_case(s)}'),
+    'agnes-grey': dict(repo='Agnes-Grey_767', drop_para=r'^Spottiswode & Co', start=r'^CHAPTER I—THE PARSONAGE$', chap=rf'^CHAPTER {R}—.+$', title=roman_title(sep='—')),
+    'tenant-of-wildfell-hall': dict(repo='The-Tenant-of-Wildfell-Hall_969', start=r'^CHAPTER I$', end=r'^THE END$', chap=rf'^CHAPTER {R}$'),
+    'villette': dict(repo='Villette_9182', start=r'^CHAPTER I\.$', end=r'^THE END\.$', chap=rf'^CHAPTER {R}\.?$', sub=True,
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")} · {title_case(s)}'),
+    'jude-the-obscure': dict(repo='Jude-the-Obscure_153', start=r'^Part First$', start_n=-1, sec=r'^Part (First|Second|Third|Fourth|Fifth|Sixth)$',
+        chap=rf'^{R}$', sec_title=lambda h: f'Part {PARTW[h.split()[1]]}', title=lambda h, s: 'Chapter ' + h, drop=r'^AT [A-Z ]+$'),
+    'mayor-of-casterbridge': dict(repo='The-Mayor-of-Casterbridge_143', start=r'^1\.$', chap=r'^\d+\.$', title=lambda h, s: 'Chapter ' + h.rstrip('.')),
+    'washington-square': dict(repo='Washington-Square_2870', start=r'^I$', chap=rf'^{R}$', title=lambda h, s: 'Chapter ' + h),
+    'portrait-of-a-lady': dict(repos=['The-Portrait-of-a-Lady---Volume-1_2833', 'The-Portrait-of-a-Lady---Volume-2_2834'],
+        vol_start=[(r'^CHAPTER I$', []), (r'^CHAPTER XXVIII$', [])], chap=rf'^CHAPTER {R}$'),
+    'the-awakening': dict(repo='The-Awakening-and-Selected-Short-Stories_160', start=r'^THE AWAKENING$', start_n=1, end=r'^BEYOND THE BAYOU$',
+        chap=rf'^{R}$', title=lambda h, s: 'Chapter ' + h),
+    'house-of-mirth': dict(repo='The-House-of-Mirth_284', start=r'^BOOK ONE$', end=r'^THE END$', sec=r'^BOOK (ONE|TWO)$', chap=r'^Chapter \d+$',
+        sec_title=lambda h: title_case(h)),
+})
