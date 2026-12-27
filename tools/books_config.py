@@ -515,3 +515,31 @@ CONFIG.update({
     'prince-and-the-pauper': dict(repo='The-Prince-and-the-Pauper_1837', start=r'^CHAPTER I\. ', end=r'^FOOTNOTES AND TWAIN', chap=rf'^(CHAPTER {R}\. .+|CONCLUSION\. .+)$',
         title=lambda h, s: re.sub(rf'^CHAPTER ({R})\. (.+?)\.?$', lambda m: f'Chapter {m.group(1)} · {m.group(2)}', h)),
 })
+
+CONFIG.update({
+    # ---------- Step Q ----------
+    'the-virginian': dict(repo='The-Virginian--A-Horseman-of-the-Plains_1298', start=r'^I\. ENTER THE MAN$', chap=rf'^{R}\. .+$',
+        title=lambda h, s: re.sub(rf'^({R})\. (.+)$', lambda m: f'Chapter {m.group(1)} · {title_case(m.group(2))}', h)),
+    'the-last-man': dict(repo='The-Last-Man_18247', start=r'^INTRODUCTION\.$', end=r'^THE END\.$', sec=r'^VOL\. I+\.$',
+        chap=rf'^(INTRODUCTION\.|CHAPTER {R}\.)$', first_sec='Volume I', noprefix=r'^Introduction$',
+        sec_title=lambda h: 'Volume ' + h.split()[1].rstrip('.'),
+        title=lambda h, s: 'Introduction' if h.startswith('INTRO') else 'Chapter ' + h.split()[1].rstrip('.')),
+    'henry-esmond': dict(repo='The-History-of-Henry-Esmond-Esq.-a-Colonel-in-the-Service-of-Her-Majesty-Queen-Anne_2511',
+        start=r'^BOOK I$', sec=r'^BOOK I+\.?$', chap=rf'^CHAPTER {R}\.?$', sub=True, sub_max=200,
+        sec_title=lambda h: 'Book ' + h.split()[1].rstrip('.'),
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")}' + (f' · {title_case(s)}' if s else '')),
+    'eight-cousins': dict(repo='Eight-Cousins_2726', start=r'^Chapter 1--', chap=r'^Chapter \d+--.+$',
+        title=lambda h, s: re.sub(r'^Chapter (\d+)--(.+)$', r'Chapter \1 · \2', h)),
+    'riders-of-the-purple-sage': dict(repo='Riders-of-the-Purple-Sage_1300', start=r'^CHAPTER I\. LASSITER$', chap=rf'^CHAPTER {R}\. .+$',
+        title=roman_title(sep=r'\.\s+')),
+    'erewhon': dict(repo='Erewhon--Or-Over-the-Range_1906', start=r'^CHAPTER I: ', chap=rf'^CHAPTER {R}: .+$', head_wrap=True,
+        title=roman_title(sep=r':\s+')),
+    'mary-barton': dict(repo='Mary-Barton_2153', start=r'^I\.\s+A MYSTERIOUS DISAPPEARANCE\.$', chap=rf'^{R}\.\s+\S.+$',
+        title=lambda h, s: re.sub(rf'^({R})\.\s+(.+?)\.?$', lambda m: f'Chapter {m.group(1)} · {title_case(m.group(2))}', h)),
+    'old-fashioned-girl': dict(repo='An-Old-Fashioned-Girl_2787', start=r'^CHAPTER I\. POLLY ARRIVES$', chap=rf'^CHAPTER {R}\. .+$',
+        title=roman_title(sep=r'\.\s+')),
+    'moonfleet': dict(repo='Moonfleet_10743', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$', sub=True),
+    'connecticut-yankee': dict(repo='A-Connecticut-Yankee-in-King-Arthur-s-Court_86', start=r'^A WORD OF EXPLANATION$',
+        chap=rf'^(A WORD OF EXPLANATION|CHAPTER {R}|FINAL P\.S\. BY M\.T\.)$', sub=True, drop=r'^THE TALE OF THE LOST LAND$',
+        title=lambda h, s: 'A Word of Explanation' if h.startswith('A WORD') else 'Final P.S. by M.T.' if h.startswith('FINAL') else f'Chapter {h.split()[1]} · {title_case(s)}'),
+})
