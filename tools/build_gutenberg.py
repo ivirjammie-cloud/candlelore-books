@@ -42,10 +42,16 @@ def body(text: str) -> str:
     text = text.replace('\ufeff', '').replace('\r\n', '\n').replace('\r', '\n')
     start = re.search(r'^\*\*\* ?START OF', text, re.M | re.I)
     end = re.search(r'^\*\*\* ?END OF', text, re.M | re.I)
+    if not start:      # older files: the text starts after the "small print" licence block
+        start = re.search(r'^\*END\*? ?THE SMALL PRINT.*$', text, re.M)
+        end = end or re.search(r'^\s*End of (the )?Project Gutenberg', text, re.M | re.I)
     if not start or not end:
         raise SystemExit('markers not found')
-    close = text.index('***', start.end())          # marker may wrap onto a second line
-    out = text[text.index('\n', close) + 1:end.start()]
+    if start.group(0).startswith('***'):
+        close = text.index('***', start.end())      # marker may wrap onto a second line
+        out = text[text.index('\n', close) + 1:end.start()]
+    else:
+        out = text[start.end():end.start()]
     out = re.sub(r'\n\s*End of (the )?Project Gutenberg.*$', '', out, flags=re.I | re.S)
     lines = [l for l in out.split('\n')
              if not re.search(r'project gutenberg|gutenberg\.org|gutenberg-tm|^\s*produced by|^\s*E-?text prepared by', l, re.I)]
@@ -201,7 +207,7 @@ def build(text: str, cfg: dict):
                 title = cfg['title'](head, subtitle)
             else:
                 title = tc(head) + (f' · {tc(subtitle)}' if subtitle else '')
-            if section and cfg.get('prefix', True):
+            if section and cfg.get('prefix', True) and not (cfg.get('noprefix') and re.match(cfg['noprefix'], title)):
                 title = f'{section} · {title}'
         if not paras or is_contents(paras) and words(paras) < 1500:
             continue
@@ -212,6 +218,8 @@ def build(text: str, cfg: dict):
         if words(paras) < cfg.get('min_words', 200):
             pending = (title, paras)
             continue
+        # small capitals at the start of a chapter ("THE suburb of ...") -> "The suburb of ..."
+        paras[0] = re.sub(r'^([“"‘\']?)([A-Z])([A-Z’\']+)(?=[\s,;—-]+[a-z])', lambda m: m.group(1) + m.group(2) + m.group(3).lower(), paras[0])
         out.append({'title': title, 'paragraphs': paras})
     if pending:
         if out:
@@ -267,7 +275,9 @@ def main(src, dst, slugs):
     result = {}
     for slug in slugs:
         cfg = CONFIG[slug]
-        chs, region = build(body(read_source(Path(src), cfg['repo'])), cfg)
+        repos = cfg.get('repos') or [cfg['repo']]      # a book printed in several volumes / files
+        text = '\n\n\n'.join(body(read_source(Path(src), r)) for r in repos)
+        chs, region = build(text, cfg)
         check(slug, chs, region)
         write(Path(dst), slug, chs)
         result[slug] = [c['title'] for c in chs]
