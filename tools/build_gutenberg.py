@@ -85,6 +85,9 @@ def paragraphs(block: str):
             continue
         if cfg_drop_para and re.match(cfg_drop_para, p):
             continue
+        if re.match(r'\[(\*+|\++|†|plate \d+|sketch omitted|Picture|Image)[\]:]?', p, re.I):
+            continue      # a footnote or a picture note
+        p = re.sub(r'\s?\[(\*+|\++|†)\]', '', p)
         if re.match(r'(Transcriber|TRANSCRIBER)[’\']?s? [Nn]ote|\*[A-Z]', p):
             continue
         p = re.sub(r'(?<=[\w.,;:!?’”"\'])\*+(?=[\s.,;:’”"\']|$)', '', p)

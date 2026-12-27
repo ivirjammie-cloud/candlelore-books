@@ -167,3 +167,37 @@ CONFIG.update({
     'riddle-of-the-sands': dict(repo='The-Riddle-of-the-Sands_2360', start=r'^I\. The Letter$', chap=rf'^({R}\. .+|BY THE EDITOR)$', drop_para=r'^\[For this chapter see',
         title=lambda h, s: 'Epilogue · By the Editor' if h == 'BY THE EDITOR' else re.sub(rf'^({R})\. (.+)$', r'Chapter \1 · \2', h)),
 })
+
+
+def roman_title(word='CHAPTER', sep=r'\.?\s+'):
+    """'CHAPTER IV. THE TITLE' -> 'Chapter IV · The Title' (any separator)"""
+    rx = rf'^{word}\s+(?P<n>{R}|\d+)(?:{sep}(?P<t>.+))?$'
+    return chapter_with_title(rx)
+
+
+CONFIG.update({
+    # ---------- Step E ----------
+    'captain-blood': dict(repo='Captain-Blood_1965', start=r'^CHAPTER I\. THE MESSENGER$', chap=rf'^CHAPTER {R}\. .+$',
+        title=roman_title(sep=r'\.\s+')),
+    'scaramouche': dict(repo='Scaramouche--A-Romance-of-the-French-Revolution_1947', start=r'^BOOK I: THE ROBE$',
+        sec=rf'^BOOK {R}: .+$', chap=rf'^CHAPTER {R}\. .+$', title=roman_title(sep=r'\.\s+'),
+        sec_title=lambda h: re.sub(rf'^BOOK ({R}): (.+)$', lambda m: f'Book {m.group(1)}', h)),
+    'sea-wolf': dict(repo='The-Sea-Wolf_1074', start=r'^CHAPTER I$', end=r'^THE END$', chap=rf'^CHAPTER {R}$'),
+    'kim': dict(repo='Kim_2226', inline=r'\s?\[[^\]\n]{1,80}(\n[^\]\n]{1,80})?\]', start=r'^Chapter 1$', chap=r'^Chapter \d+$'),
+    'captains-courageous': dict(repo='-Captains-Courageous---A-Story-of-the-Grand-Banks_2186', start=r'^CHAPTER I$', chap=rf'^CHAPTER\s+{R}$',
+        title=lambda h, s: 'Chapter ' + h.split()[-1]),
+    'she': dict(repo='She_3155', start=r'^INTRODUCTION$', chap=rf'^({R}|INTRODUCTION)$', sub=True,
+        title=lambda h, s: 'Introduction' if h == 'INTRODUCTION' else f'Chapter {h} · {title_case(s)}'),
+    'allan-quatermain': dict(repo='Allan-Quatermain_711', start=r'^INTRODUCTION$', start_n=1, end=r'^AUTHORITIES$',
+        chap=rf'^(INTRODUCTION|CHAPTER {R}\s+.+)$',
+        title=lambda h, s: 'Introduction' if h == 'INTRODUCTION' else roman_title(sep=r'\s+')(h, s)),
+    'black-arrow': dict(repo='The-Black-Arrow--A-Tale-of-Two-Roses_848', start=r'^PROLOGUE--', sec=rf'^BOOK {R}--.+$',
+        chap=rf'^(PROLOGUE|CHAPTER {R})--.+$', noprefix=r'^Prologue',
+        sec_title=lambda h: re.sub(rf'^BOOK ({R})--.+$', r'Book \1', h),
+        title=lambda h, s: re.sub(r'^PROLOGUE--(.+)$', lambda m: f'Prologue · {title_case(m.group(1))}', h) if h.startswith('PROLOGUE')
+            else roman_title(sep='--')(h, s)),
+    'master-of-ballantrae': dict(repo='The-Master-of-Ballantrae--A-Winter-s-Tale_864', start=r'^CHAPTER I\.', end=r'^Footnotes\.$', head_wrap='any', chap=rf'^CHAPTER {R}\.(—|\s).+$',
+        title=lambda h, s: roman_title(sep=r'\.(?:—|\s+)')(re.sub(r'\s*\(_?continued_?\)', '', h), s) + (' (continued)' if 'continued' in h else '')),
+    'coral-island': dict(repo='The-Coral-Island-A-Tale-of-the-Pacific-Ocean_646', start=r'^CHAPTER I\.$', chap=rf'^CHAPTER {R}\.$',
+        title=lambda h, s: 'Chapter ' + h.split()[1].rstrip('.')),
+})
