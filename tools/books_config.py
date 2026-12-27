@@ -532,7 +532,7 @@ CONFIG.update({
         title=lambda h, s: re.sub(r'^Chapter (\d+)--(.+)$', r'Chapter \1 · \2', h)),
     'riders-of-the-purple-sage': dict(repo='Riders-of-the-Purple-Sage_1300', start=r'^CHAPTER I\. LASSITER$', chap=rf'^CHAPTER {R}\. .+$',
         title=roman_title(sep=r'\.\s+')),
-    'erewhon': dict(repo='Erewhon--Or-Over-the-Range_1906', start=r'^CHAPTER I: ', chap=rf'^CHAPTER {R}: .+$', head_wrap=True,
+    'erewhon': dict(repo='Erewhon--Or-Over-the-Range_1906', start=r'^CHAPTER I: ', end=r'^Footnotes$', chap=rf'^CHAPTER {R}: .+$', head_wrap=True,
         title=roman_title(sep=r':\s+')),
     'mary-barton': dict(repo='Mary-Barton_2153', start=r'^I\.\s+A MYSTERIOUS DISAPPEARANCE\.$', chap=rf'^{R}\.\s+\S.+$',
         title=lambda h, s: re.sub(rf'^({R})\.\s+(.+?)\.?$', lambda m: f'Chapter {m.group(1)} · {title_case(m.group(2))}', h)),
