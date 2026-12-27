@@ -233,6 +233,7 @@ def build(text: str, cfg: dict):
             paras = paras[1:]      # the chapter title printed again above the text
         # small capitals at the start of a chapter ("THE suburb of ...") -> "The suburb of ..."
         paras[0] = re.sub(r'^([“"‘\']?)([A-Z])([A-Z’\']+)(?=[\s,;—-]+[a-z])', lambda m: m.group(1) + m.group(2) + m.group(3).lower(), paras[0])
+        paras[0] = re.sub(r'^([“"‘]?I) ([A-Z]{2,})(?=\s+[a-z])', lambda m: m.group(1) + ' ' + m.group(2).lower(), paras[0])
         out.append({'title': title, 'paragraphs': paras})
     if toc and len(toc) != len(chap):
         raise SystemExit(f'contents list has {len(toc)} titles, text has {len(chap)} chapters')
@@ -241,6 +242,24 @@ def build(text: str, cfg: dict):
             out[-1]['paragraphs'] += pending[1]
         else:
             out.append({'title': pending[0], 'paragraphs': pending[1]})
+    if cfg.get('split'):      # a long text with no chapters of its own: parts of about this many words
+        size, res = cfg['split'], []
+        for c in out:
+            w = words(c['paragraphs'])
+            if w < size * 1.5:
+                res.append(c)
+                continue
+            k = round(w / size)
+            cur, cw, chunks = [], 0, []
+            for p in c['paragraphs']:
+                cur.append(p)
+                cw += len(p.split())
+                if cw >= w / k and len(chunks) < k - 1:
+                    chunks.append(cur)
+                    cur, cw = [], 0
+            chunks.append(cur)
+            res += [{'title': f"{c['title']} · Part {x + 1}", 'paragraphs': ps} for x, ps in enumerate(chunks)]
+        out = res
     return out, '\n'.join(lines)
 
 
@@ -291,7 +310,15 @@ def main(src, dst, slugs):
     for slug in slugs:
         cfg = CONFIG[slug]
         repos = cfg.get('repos') or [cfg['repo']]      # a book printed in several volumes / files
-        text = '\n\n\n'.join(body(read_source(Path(src), r)) for r in repos)
+        parts = [body(read_source(Path(src), r)) for r in repos]
+        for n, (rx, add) in enumerate(cfg.get('vol_start', [])):      # skip each volume's title page
+            if rx:
+                ls = parts[n].split('\n')
+                k = next(i for i, l in enumerate(ls) if re.match(rx, l.strip()))
+                parts[n] = '\n'.join(add + [''] + ls[k:])
+        if cfg.get('vol_end'):
+            parts = [re.split(cfg['vol_end'], t, maxsplit=1, flags=re.M)[0] for t in parts]
+        text = '\n\n\n'.join(parts)
         chs, region = build(text, cfg)
         check(slug, chs, region)
         write(Path(dst), slug, chs)

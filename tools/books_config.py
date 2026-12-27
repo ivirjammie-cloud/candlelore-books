@@ -131,3 +131,39 @@ CONFIG.update({
     'just-so-stories': dict(repo='Just-So-Stories_2781', start=r'^HOW THE WHALE GOT HIS THROAT$', start_n=1,
         chap='^(' + '|'.join(re.escape(n) for n in JSS) + ')$', title=story),
 })
+
+GLASS = r'^(GREEN TEA|THE FAMILIAR|MR\. JUSTICE HARBOTTLE|THE ROOM IN THE DRAGON VOLANT|CARMILLA)\.$'
+GSA = ["CANON ALBERIC'S SCRAP-BOOK", 'LOST HEARTS', 'THE MEZZOTINT', 'THE ASH-TREE', 'NUMBER 13', 'COUNT MAGNUS',
+       "'OH, WHISTLE, AND I'LL COME TO YOU, MY LAD'", 'THE TREASURE OF ABBOT THOMAS']
+
+CONFIG.update({
+    # ---------- Step D ----------
+    'the-monk': dict(repo='The-Monk--A-Romance_601', start=r'^VOLUME I$', sec=rf'^VOLUME {R}$', chap=rf'^CHAPTER {R}$',
+        sec_title=lambda h: title_case(h)),
+    'melmoth-the-wanderer': dict(repos=['Melmoth-the-Wanderer-Vol-1-of-4_53685', 'Melmoth-the-Wanderer-Vol-2-of-4_53686',
+        'Melmoth-the-Wanderer-Vol-3-of-4_53687', 'Melmoth-the-Wanderer-Vol-4-of-4_53688'],
+        vol_start=[(r'^CHAPTER [IVXL]+\.$', [])] * 4, drop_para=r'^\[Music\]$', vol_end=r'^\s*END OF (THE )?(VOLUME )?[A-Z]+( VOLUME)?\.|^\s*THE END\.?\s*$|^\s*FINIS\.',
+        chap=rf'^CHAPTER {R}\.$', title=lambda h, s: 'Chapter ' + h.split()[1].rstrip('.')),
+    'vathek': dict(repo='VathekAn-Arabian-Tale_42401', start=r'^VATHEK\.$', end=r'^NOTES\.$', chap=r'^VATHEK\.$', inline=r'\s?\{\d+[a-z]?\}',
+        title=lambda h, s: 'Vathek', split=6000),
+    'ghost-stories-of-an-antiquary': dict(repo='Ghost-Stories-of-an-Antiquary_8486', start=r"^CANON ALBERIC'S SCRAP-BOOK$",
+        chap='^(' + '|'.join(re.escape(n) for n in GSA) + ')$', title=lambda h, s: {'NUMBER 13': 'Number 13',
+            "'OH, WHISTLE, AND I'LL COME TO YOU, MY LAD'": '“Oh, Whistle, and I’ll Come to You, My Lad”'}.get(h, title_case(h))),
+    'in-a-glass-darkly': dict(repos=['In-a-Glass-Darkly-v.-1-3_37172', 'In-a-Glass-Darkly-v.-2-3_37173', 'In-a-Glass-Darkly-v.-3-3_37174'],
+        vol_start=[(r'^GREEN TEA\.$', []), (r'^PROLOGUE\.$', ['THE ROOM IN THE DRAGON VOLANT.']), (r'^CHAPTER [IVXL]+\.$', [])],
+        vol_end=r'^\s*END OF THE [A-Z]+ VOLUME', sec=GLASS, chap=rf'^(CHAPTER {R}\.|PROLOGUE\.|CONCLUSION\.)$', sub=True,
+        sec_title=lambda h: {'MR. JUSTICE HARBOTTLE.': 'Mr. Justice Harbottle'}.get(h, title_case(h)),
+        title=lambda h, s: (title_case(h) if not h.startswith('CHAPTER') else f'Chapter {h.split()[1].rstrip(".")}') + (f' · {title_case(s)}' if s else '')),
+    'haunted-hotel': dict(repo='The-Haunted-Hotel--A-Mystery-of-Modern-Venice_170', start=r'^THE FIRST PART$',
+        sec=r'^THE [A-Z]+ PART$', chap=rf'^(CHAPTER {R}|POSTSCRIPT)$', noprefix=r'^Postscript$', sec_title=lambda h: title_case(h)),
+    'lady-of-the-shroud': dict(repo='The-Lady-of-the-Shroud_3095', start=r'^BOOK I: ', chap=rf'^BOOK {R}: .+$',
+        title=lambda h, s: re.sub(rf'^BOOK ({R}): (.+)$', lambda m: f'Book {m.group(1)} · {title_case(m.group(2))}', h)),
+    'mystery-of-edwin-drood': dict(repo='The-Mystery-of-Edwin-Drood_564', start=r'^CHAPTER I—THE DAWN$',
+        chap=rf'^(CHAPTER {R}—.+|HOW MR\. SAPSEA CEASED TO BE A MEMBER OF THE EIGHT CLUB)$',
+        title=lambda h, s: 'Fragment · How Mr. Sapsea Ceased to Be a Member of the Eight Club' if h.startswith('HOW') else
+            chapter_with_title(rf'^CHAPTER (?P<n>{R})—(?P<t>.+)$')(h, s)),
+    'lady-audleys-secret': dict(repo='Lady-Audley-s-Secret_8954', start=r'^CHAPTER I\.?$', end=r'^THE END\.$', chap=rf'^CHAPTER {R}\.?$', sub=True,
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")}' + (f' · {title_case(s)}' if s else '')),
+    'riddle-of-the-sands': dict(repo='The-Riddle-of-the-Sands_2360', start=r'^I\. The Letter$', chap=rf'^({R}\. .+|BY THE EDITOR)$', drop_para=r'^\[For this chapter see',
+        title=lambda h, s: 'Epilogue · By the Editor' if h == 'BY THE EDITOR' else re.sub(rf'^({R})\. (.+)$', r'Chapter \1 · \2', h)),
+})
