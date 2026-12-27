@@ -191,7 +191,14 @@ def build(text: str, cfg: dict):
         j = heads[n + 1] if n + 1 < len(heads) else len(lines)
         head = lines[i].strip()
         k = i + 1
-        if cfg.get('head_wrap'):      # heading that runs over onto the next line(s)
+        if cfg.get('head_wrap') == 'block':      # heading block of up to 3 lines, ended by a blank line
+            m = k
+            while m < j and lines[m].strip() and m - k < 3:
+                m += 1
+            if m < j and not lines[m].strip() and len(' '.join(lines[i:m])) < 300:
+                head = ' '.join(l.strip() for l in lines[i:m])
+                k = m
+        elif cfg.get('head_wrap'):      # heading that runs over onto the next line(s)
             while k < j and lines[k].strip() and len(lines[k].strip()) < 90 and (lines[k].strip().isupper()
                     or cfg['head_wrap'] == 'any' and (k + 1 >= j or not lines[k + 1].strip())):
                 head += ' ' + lines[k].strip()

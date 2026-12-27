@@ -273,3 +273,45 @@ CONFIG.update({
     'germinal': dict(repo='Germinal_56528', start=r'^PART ONE$', sec=r'^PART [A-Z]+$', chap=rf'^CHAPTER {R}$',
         sec_title=lambda h: 'Part ' + PARTN[h.split()[1]]),
 })
+
+
+def ninety_three_sec():
+    state = {'part': ''}
+
+    def f(h):
+        m = re.match(r'^PART ([IV]+)\.', h)
+        if m:
+            state['part'] = m.group(1)
+            return f'Part {state["part"]}'
+        return f'Part {state["part"]} · Book {h.split()[1].rstrip(".")}'
+    return f
+
+
+FOODW = {'FIRST': '1', 'SECOND': '2', 'THIRD': '3', 'FOURTH': '4', 'FIFTH': '5'}
+
+CONFIG.update({
+    # ---------- Step I ----------
+    'twenty-years-after': dict(repo='Twenty-Years-After_1259', start=r'^1\. The Shade of Cardinal Richelieu\.$', start_n=1, head_wrap='block',
+        chap=r'^\d{1,2}\. [A-Z’\'].+$', title=lambda h, s: re.sub(r'^(\d+)\. (.+?)\.?$', r'Chapter \1 · \2', h)),
+    'man-in-the-iron-mask': dict(repo='The-Man-in-the-Iron-Mask_2759', start=r'^Chapter I\. The Prisoner\.$', head_wrap='block', end=r'^Footnotes$', drop_para=r'^End of The Man in the Iron Mask',
+        chap=rf'^Chapter {R}[.:] .+$', title=lambda h, s: re.sub(rf'^Chapter ({R})[.:] (.+?)\.?$', r'Chapter \1 · \2', h)),
+    'pere-goriot': dict(repo='Father-Goriot_1237', start=r'^FATHER GORIOT$', start_n=1, end=r'^ADDENDUM$', chap=r'^FATHER GORIOT$',
+        title=lambda h, s: 'Père Goriot', split=7000),
+    'eugenie-grandet': dict(repo='Eugenie-Grandet_1715', start=r'^EUGENIE GRANDET$', start_n=1, end=r'^ADDENDUM$', chap=rf'^{R}$',
+        title=lambda h, s: 'Chapter ' + h),
+    'ninety-three': dict(repo='Ninety-Three_49372', start=r'^PART I\.$', end=r'^THE END\.$', sec=r'^(PART [IV]+\.|BOOK [IVX]+\.)$',
+        chap=rf'^{R}\.$', sub=True, sec_title=ninety_three_sec(),
+        title=lambda h, s: f'Chapter {h.rstrip(".")}' + (f' · {title_case(s)}' if s else '')),
+    'first-men-in-the-moon': dict(repo='The-First-Men-in-the-Moon_1013', start=r'^Chapter 1$', chap=r'^Chapter \d+$', sub=True),
+    'food-of-the-gods': dict(repo='The-Food-of-the-Gods-and-How-It-Came-to-Earth_11696', start=r'^BOOK I\.$', start_n=1, end=r'^THE END\.$',
+        sec=r'^BOOK [IV]+\.?$', chap=r'^CHAPTER THE [A-Z]+\.?$', sub=True,
+        sec_title=lambda h: 'Book ' + h.split()[1].rstrip('.'),
+        title=lambda h, s: f'Chapter {FOODW[h.split()[2].rstrip(".")]} · {title_case(s)}'),
+    'when-the-sleeper-wakes': dict(repo='When-the-Sleeper-Wakes_775', start=r'^CHAPTER I\. INSOMNIA$', chap=rf'^CHAPTER {R}\. .+$',
+        title=roman_title(sep=r'\.\s+')),
+    'looking-backward': dict(repo='Looking-Backward-2000-to-1887_624', start=r'^Chapter 1$', chap=r'^Chapter \d+$'),
+    'flatland': dict(repo='Flatland--A-Romance-of-Many-Dimensions--Illustrated-_201', start=r'^PART I:  THIS WORLD$', start_n=1, end=r'^THE END\b', head_wrap='block',
+        sec=r'^PART I+:\s+.+$', chap=r'^Section \d+\.\s+.+$',
+        sec_title=lambda h: re.sub(r'^PART (I+):\s+(.+)$', r'Part \1', h),
+        title=lambda h, s: re.sub(r'^Section (\d+)\.\s+(.+)$', r'Section \1 · \2', h)),
+})
