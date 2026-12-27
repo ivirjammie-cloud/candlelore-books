@@ -459,3 +459,35 @@ CONFIG.update({
         title=lambda h, s: 'Poor Folk', split=6000),
     'little-lord-fauntleroy': dict(repo='Little-Lord-Fauntleroy_479', start=r'^I$', chap=rf'^{R}$', title=lambda h, s: 'Chapter ' + h),
 })
+
+RICK = ['THE PHANTOM ‘RICKSHAW', 'MY OWN TRUE GHOST STORY', 'THE STRANGE RIDE OF MORROWBIE JUKES', 'THE MAN WHO WOULD BE KING',
+        '“THE FINEST STORY IN THE WORLD”']
+BENSON = ['THE ROOM IN THE TOWER', 'THE DUST-CLOUD', 'GAVON’S EVE', 'THE CONFESSION OF CHARLES LINKWORTH', 'AT ABDUL ALI’S GRAVE',
+          'THE SHOOTINGS OF ACHNALEISH', 'HOW FEAR DEPARTED FROM THE LONG GALLERY', 'CATERPILLARS', 'THE CAT', 'THE BUS-CONDUCTOR',
+          'THE MAN WHO WENT TOO FAR', 'BETWEEN THE LIGHTS', 'OUTSIDE THE DOOR', 'THE TERROR BY NIGHT', 'THE OTHER BED',
+          'THE THING IN THE HALL', 'THE HOUSE WITH THE BRICK-KILN']
+
+CONFIG.update({
+    # ---------- Step O ----------
+    'the-lodger': dict(repo='The-Lodger_2014', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$'),
+    'room-in-the-tower': dict(repo='The-room-in-the-tower-and-other-stories_72421', start=r'^THE ROOM IN THE TOWER$', start_n=1,
+        end=r'^TURNBULL AND SPEARS', chap='^(' + '|'.join(re.escape(n) for n in BENSON) + ')$', title=lambda h, s: title_case(h)),
+    'lorna-doone': dict(repo='Lorna-Doone--A-Romance-of-Exmoor_840', drop_para=r'^\[Also known as', inline=r'\s?\[Greek( word)?\]', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$', sub=True),
+    'white-company': dict(repo='The-White-Company_903', start=r'^CHAPTER I\. HOW THE BLACK SHEEP', chap=rf'^CHAPTER {R}\. .+$', head_wrap=True,
+        title=lambda h, s: roman_title(sep=r'\.\s+')(h.rstrip('.'), s)),
+    'five-weeks-in-a-balloon': dict(repo='Five-Weeks-in-a-Balloon--13-Or-Journeys-and-Discoveries-in-Africa-by-Three-Englishmen_3526',
+        start=r'^CHAPTER FIRST\.$', chap=r'^CHAPTER [A-Z-]+\.$', title=lambda h, s: title_case(h)),
+    'daniel-deronda': dict(repo='Daniel-Deronda_7469', start=r'^BOOK I\.--', sec=rf'^BOOK {R}\.--.+$', chap=rf'^CHAPTER {R}\.$',
+        sec_title=lambda h: 'Book ' + h.split('.')[0].split()[1], title=lambda h, s: 'Chapter ' + h.split()[1].rstrip('.')),
+    'quo-vadis': dict(repo='Quo-Vadis--A-Narrative-of-the-Time-of-Nero_2853', start=r'^Chapter I$', chap=rf'^(Chapter {R}|EPILOGUE)$',
+        title=lambda h, s: 'Epilogue' if h == 'EPILOGUE' else h, rename={'Chapter XXVI (2)': 'Chapter XXXVI'}),
+    'daddy-long-legs': dict(repo='Daddy-Long-Legs_157', replace=[(r'^[ \t]*215 FERGUSSEN HALL', '\n@@LETTERS@@\n\n215 FERGUSSEN HALL')],
+        start=r'^Blue Wednesday$', chap=r'^(Blue Wednesday|@@LETTERS@@)$', split=6000,
+        title=lambda h, s: 'Blue Wednesday' if h.startswith('Blue') else 'The Letters'),
+    'law-and-the-lady': dict(repo='The-Law-and-the-Lady_1622', start=r'^PART I\. ', sec=r'^PART [IV]+\. .+$', chap=rf'^CHAPTER {R}\.( .+)?$', sub=True,
+        sec_title=lambda h: 'Part ' + h.split()[1].rstrip('.'),
+        title=lambda h, s: roman_title(sep=r'\.\s*')(h.rstrip('.'), '') if len(h.split()) > 2 else f'Chapter {h.split()[1].rstrip(".")} · {title_case(s)}'),
+    'phantom-rickshaw': dict(repo='The-Phantom-Rickshaw-and-Other-Ghost-Stories_2806', start=r'^THE PHANTOM ‘RICKSHAW$',
+        chap='^(' + '|'.join(re.escape(n) for n in RICK) + ')$',
+        title=lambda h, s: {'THE PHANTOM ‘RICKSHAW': 'The Phantom ‘Rickshaw', '“THE FINEST STORY IN THE WORLD”': '“The Finest Story in the World”'}.get(h, title_case(h))),
+})

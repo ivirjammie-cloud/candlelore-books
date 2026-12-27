@@ -255,7 +255,14 @@ def build(text: str, cfg: dict):
             out[-1]['paragraphs'] += pending[1]
         else:
             out.append({'title': pending[0], 'paragraphs': pending[1]})
+    seen = {}
     for c in out:
+        c['title'] = cfg.get('rename', {}).get(c['title'], c['title'])
+        if c['title'] in seen:      # the source repeats a chapter number
+            seen[c['title']] += 1
+            c['title'] = f"{c['title']} ({seen[c['title']]})"
+        else:
+            seen[c['title']] = 1
         c['title'] = cfg.get('rename', {}).get(c['title'], c['title'])
     if cfg.get('split'):      # a long text with no chapters of its own: parts of about this many words
         size, res = cfg['split'], []
