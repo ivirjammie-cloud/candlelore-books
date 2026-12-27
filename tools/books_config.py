@@ -414,3 +414,23 @@ CONFIG.update({
     'rupert-of-hentzau': dict(repo='Rupert-of-Hentzau--From-The-Memoirs-of-Fritz-Von-Tarlenheim--13-Sequel-to-The-Prisoner-of-Zend__1145',
         start=r'^CHAPTER I\. ', chap=rf'^CHAPTER {R}\. .+$', head_wrap=True, title=roman_title(sep=r'\.\s+')),
 })
+
+CONFIG.update({
+    # ---------- Step M ----------
+    'at-the-earths-core': dict(repo='At-the-Earth-s-Core_123', start=r'^PROLOGUE$', start_n=1, chap=rf'^(PROLOGUE|{R})$', sub=True,
+        title=lambda h, s: 'Prologue' if h == 'PROLOGUE' else f'Chapter {h} · {title_case(s)}'),
+    'dombey-and-son': dict(repo='Dombey-and-Son_821', start=r'^CHAPTER 1\. Dombey and Son$', chap=r'^CHAPTER \d+\. .+$', head_wrap='block',
+        title=lambda h, s: re.sub(r'^CHAPTER (\d+)\. (.+?)\.?$', r'Chapter \1 · \2', h)),
+    'the-gambler': dict(repo='The-Gambler_2197', start=r'^I$', chap=rf'^{R}$', title=lambda h, s: 'Chapter ' + h),
+    'wouldbegoods': dict(repo='The-Wouldbegoods--Being-the-Further-Adventures-of-the-Treasure-Seekers_794', start=r'^CHAPTER 1\. THE JUNGLE$',
+        chap=r'^CHAPTER \d+\. .+$', head_wrap=True, title=roman_title(sep=r'\.\s+')),
+    'old-man-in-the-corner': dict(repo='The-Old-Man-in-the-Corner_10556', start=r'^CHAPTER I$', end=r'^THE END$', chap=rf'^CHAPTER {R}$', sub=True),
+    'ghost-pirates': dict(repo='The-Ghost-Pirates_10966', start=r'^I$', chap=rf'^({R}|APPENDIX)$', sub=True,
+        title=lambda h, s: 'Appendix · ' + s.strip('_') if h == 'APPENDIX' else f'Chapter {h} · {title_case(s)}'),
+    'enchanted-april': dict(repo='The-Enchanted-April_16389', replace=[(r"^It began in a Woman's Club", "Chapter 1\n\nIt began in a Woman's Club")],
+        start=r'^Chapter 1$', chap=r'^Chapter \d+$'),
+    'nada-the-lily': dict(repo='Nada-the-Lily_1207', start=r'^INTRODUCTION$', chap=rf'^(INTRODUCTION|CHAPTER {R}\. .+)$',
+        title=lambda h, s: 'Introduction' if h == 'INTRODUCTION' else roman_title(sep=r'\.\s+')(h, s)),
+    'land-that-time-forgot': dict(repo='The-Land-That-Time-Forgot_551', start=r'^Chapter 1$', chap=r'^Chapter \d+$'),
+    'old-curiosity-shop': dict(repo='The-Old-Curiosity-Shop_700', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$'),
+})
