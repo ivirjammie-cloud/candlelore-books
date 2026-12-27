@@ -543,3 +543,28 @@ CONFIG.update({
         chap=rf'^(A WORD OF EXPLANATION|CHAPTER {R}|FINAL P\.S\. BY M\.T\.)$', sub=True, drop=r'^THE TALE OF THE LOST LAND$',
         title=lambda h, s: 'A Word of Explanation' if h.startswith('A WORD') else 'Final P.S. by M.T.' if h.startswith('FINAL') else f'Chapter {h.split()[1]} · {title_case(s)}'),
 })
+
+AMB = {w: str(i + 1) for i, w in enumerate(['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'])}
+
+CONFIG.update({
+    # ---------- Step R ----------
+    'the-ambassadors': dict(repo='The-Ambassadors_432', start=r'^Book First$', sec=r'^Book [A-Z][a-z]+$', chap=rf'^{R}$', drop=r'^Volume I+$',
+        sec_title=lambda h: 'Book ' + AMB[h.split()[1]], title=lambda h, s: 'Chapter ' + h),
+    'what-katy-did-at-school': dict(repo='What-Katy-Did-at-School_5141', replace=[(r'^CHAPTER II\.\s*$', 'CHAPTER II.  A NEW YEAR AND A NEW PLAN.')],
+        drop_para=r'^A NEW YEAR AND A NEW PLAN\.$', start=r'^CHAPTER I\.  CONIC', chap=rf'^CHAPTER {R}\.\s+.+$',
+        title=lambda h, s: roman_title(sep=r'\.\s+')(h.rstrip('.'), s)),
+    'black-tulip': dict(repo='The-Black-Tulip_965', start=r'^Chapter 1\. ', chap=r'^Chapter \d+\. .+$', head_wrap='block',
+        title=lambda h, s: re.sub(r'^Chapter (\d+)\. (.+?)\.?$', r'Chapter \1 · \2', h)),
+    'iron-heel': dict(repo='The-Iron-Heel_1164', drop_para=r'^THE IRON HEEL$', start=r'^FOREWORD$', chap=rf'^(FOREWORD|CHAPTER {R})$', sub=True,
+        title=lambda h, s: 'Foreword' if h == 'FOREWORD' else f'Chapter {h.split()[1]} · {title_case(s)}'),
+    'puddnhead-wilson': dict(repo='The-Tragedy-of-Pudd-nhead-Wilson_102', start=r'^CHAPTER I\.$', end=r"^Transcriber's Notes$", chap=rf'^(CHAPTER {R}\.|CONCLUSION\.?)$',
+        sub=True, sub_max=60, title=lambda h, s: 'Conclusion' if h.startswith('CONCL') else f'Chapter {h.split()[1].rstrip(".")}'),
+    'pollyanna-grows-up': dict(repo='Pollyanna-Grows-Up_6100', start=r'^CHAPTER I$', end=r'^THE END$', chap=rf'^CHAPTER {R}$', sub=True),
+    'michael-strogoff': dict(repo='Michael-Strogoff--Or-The-Courier-of-the-Czar_1842', start=r'^BOOK I$', sec=r'^BOOK I+$', chap=rf'^CHAPTER {R} .+$',
+        sec_title=lambda h: title_case(h), title=roman_title(sep=r'\s+')),
+    'news-from-nowhere': dict(repo='News-from-Nowhere--Or-An-Epoch-of-Rest--13-Being-Some-Chapters-from-a-Utopian-Romance_3261', start=r'^CHAPTER I: ',
+        chap=rf'^CHAPTER {R}: .+$', head_wrap=True, title=lambda h, s: roman_title(sep=r':\s+')(h.replace('--', ' — '), s)),
+    'custom-of-the-country': dict(repo='The-Custom-of-the-Country_11052', start=r'^I$', end=r'^THE END$', chap=rf'^{R}$', sec=r'^BOOK [IV]+\.?$',
+        sec_title=lambda h: title_case(h.rstrip('.')), first_sec='', title=lambda h, s: 'Chapter ' + h),
+    'princess-and-curdie': dict(repo='The-Princess-and-Curdie_709', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$', sub=True),
+})

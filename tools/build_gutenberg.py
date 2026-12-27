@@ -62,7 +62,7 @@ def body(text: str) -> str:
 def strip_notes(text: str) -> str:
     # bracketed blocks that may run over several lines
     text = re.sub(r'\[(Illustration|Ilustration|ILLUSTRATION|Footnote|FOOTNOTE|Transcriber|TRANSCRIBER|Note:|Sidenote|Decoration)[^\]]*\]', '', text, flags=re.S)
-    text = re.sub(r'(?m)^\[\d+\] .*(?:\n(?!\s*\n).*)*', '', text)      # footnote bodies: "[3] Civil servant."
+    text = re.sub(r'(?m)^(\[\d+\]|\{\d+\}) .*(?:\n(?!\s*\n).*)*', '', text)      # footnote bodies: "[3] Civil servant."
     text = re.sub(r'\[End (of )?(volume|vol\.|book|part)[^\]]*\]|\{sic\}', '', text, flags=re.S | re.I)
     text = re.sub(r'\{\d+\}|\[\d+\]|\[[a-z]\]|\[[A-Z]\](?=[\s.,;:])', '', text)
     return text
