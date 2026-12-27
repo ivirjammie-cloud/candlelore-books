@@ -491,3 +491,27 @@ CONFIG.update({
         chap='^(' + '|'.join(re.escape(n) for n in RICK) + ')$',
         title=lambda h, s: {'THE PHANTOM ‘RICKSHAW': 'The Phantom ‘Rickshaw', '“THE FINEST STORY IN THE WORLD”': '“The Finest Story in the World”'}.get(h, title_case(h))),
 })
+
+JB2 = ['HOW FEAR CAME', 'THE MIRACLE OF PURUN BHAGAT', 'LETTING IN THE JUNGLE', 'THE UNDERTAKERS', 'THE KING’S ANKUS', 'QUIQUERN',
+       'RED DOG', 'THE SPRING RUNNING']
+NUMS = {w: i + 1 for i, w in enumerate(['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'TEN', 'ELEVEN', 'TWELVE',
+        'THIRTEEN', 'FOURTEEN', 'FIFTEEN', 'SIXTEEN', 'SEVENTEEN', 'EIGHTEEN', 'NINETEEN', 'TWENTY', 'TWENTY-ONE', 'TWENTY-TWO'])}
+
+CONFIG.update({
+    # ---------- Step P ----------
+    'blue-castle': dict(repo='The-Blue-Castle-a-novel_67979', start=r'^CHAPTER I$', start_n=1, end=r'^THE END$', chap=rf'^CHAPTER {R}$'),
+    'return-of-tarzan': dict(repo='The-Return-of-Tarzan_81', start=r'^Chapter I$', chap=r'^Chapter (I|\d+)$', sub=True,
+        title=lambda h, s: f"Chapter {h.split()[1].replace('I', '1') if h.split()[1] == 'I' else h.split()[1]} · {s}"),
+    'off-on-a-comet': dict(repo='Off-on-a-Comet--a-Journey-through-Planetary-Space_1353', start=r'^BOOK I\.$', end=r'^Note: I have omitted the designation', inline=r'\s?\[(illustration\s+omitted|page\s+intentionally\s+blank)\]',
+        sec=r'^BOOK I+\.$', chap=rf'^CHAPTER {R}\.? .+$', head_wrap=True, sec_title=lambda h: title_case(h.rstrip('.')),
+        drop_para=r'^END OF FIRST BOOK', title=roman_title(sep=r'\.?\s+')),
+    'woodlanders': dict(repo='The-Woodlanders_482', start=r'^CHAPTER I\.$', chap=rf'^CHAPTER {R}\.$', title=lambda h, s: 'Chapter ' + h.split()[1].rstrip('.')),
+    'second-jungle-book': dict(repo='The-Second-Jungle-Book_1937', start=r'^HOW FEAR CAME$', chap='^(' + '|'.join(JB2) + ')$',
+        title=lambda h, s: title_case(h)),
+    'greenmantle': dict(repo='Greenmantle_559', start=r'^CHAPTER ONE$', chap=r'^CHAPTER [A-Z-]+$', sub=True,
+        title=lambda h, s: f'Chapter {NUMS[h.split()[1]]} · {s}'),
+    'poison-belt': dict(repo='The-Poison-Belt_126', start=r'^Chapter I$', chap=rf'^Chapter {R}$', sub=True),
+    'the-warden': dict(repo='The-Warden_619', start=r'^Chapter I$', chap=rf'^Chapter {R}$', sub=True),
+    'prince-and-the-pauper': dict(repo='The-Prince-and-the-Pauper_1837', start=r'^CHAPTER I\. ', end=r'^FOOTNOTES AND TWAIN', chap=rf'^(CHAPTER {R}\. .+|CONCLUSION\. .+)$',
+        title=lambda h, s: re.sub(rf'^CHAPTER ({R})\. (.+?)\.?$', lambda m: f'Chapter {m.group(1)} · {m.group(2)}', h)),
+})
