@@ -34,7 +34,10 @@ def read_source(src: Path, repo: str) -> str:
             try:
                 return raw.decode('utf-8')
             except UnicodeDecodeError:
-                return raw.decode('latin-1')
+                try:
+                    return raw.decode('cp1252')
+                except UnicodeDecodeError:
+                    return raw.decode('latin-1')
     raise SystemExit(f'no text file in {d}')
 
 

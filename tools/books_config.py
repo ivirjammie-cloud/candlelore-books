@@ -568,3 +568,38 @@ CONFIG.update({
         sec_title=lambda h: title_case(h.rstrip('.')), first_sec='', title=lambda h, s: 'Chapter ' + h),
     'princess-and-curdie': dict(repo='The-Princess-and-Curdie_709', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$', sub=True),
 })
+
+CONFIG.update({
+    # ---------- Step S ----------
+    'sea-hawk': dict(repo='The-Sea-Hawk_3294', start=r'^PART I\. ', sec=r'^PART I+\. .+$', chap=rf'^CHAPTER {R}\. .+$',
+        sec_title=lambda h: 'Part ' + h.split()[1].rstrip('.'), title=roman_title(sep=r'\.\s+')),
+    'coming-race': dict(repo='The-Coming-Race_1951', start=r'^Chapter I\.$', chap=rf'^Chapter {R}\.$', title=lambda h, s: h.rstrip('.')),
+    'song-of-the-lark': dict(repo='The-Song-of-the-Lark_44', start=r'^PART I\. FRIENDS', end=r'^THE END$', sec=r'^PART [IV]+\. .+$',
+        chap=rf'^({R}|EPILOGUE)$', noprefix=r'^Epilogue$', sec_title=lambda h: 'Part ' + h.split()[1].rstrip('.'),
+        title=lambda h, s: 'Epilogue' if h == 'EPILOGUE' else 'Chapter ' + h),
+    'back-of-the-north-wind': dict(repo='At-the-Back-of-the-North-Wind_225', start=r'^CHAPTER I\. THE HAY-LOFT$', chap=rf'^CHAPTER {R}\. .+$',
+        title=roman_title(sep=r'\.\s+')),
+    'typee': dict(repo='Typee--A-Romance-of-the-South-Seas_1900', start=r'^CHAPTER ONE$', chap=r'^(CHAPTER [A-Z-]+|THE STORY OF TOBY)$',
+        title=lambda h, s: 'The Story of Toby' if h.startswith('THE STORY') else f'Chapter {NUMS.get(h.split()[1], h.split()[1].title())}'),
+    'blithedale-romance': dict(repo='The-Blithedale-Romance_2081', start=r'^I\. OLD MOODIE$', chap=rf'^{R}\. .+$',
+        title=lambda h, s: re.sub(rf'^({R})\. (.+)$', lambda m: f'Chapter {m.group(1)} · {title_case(m.group(2))}', h)),
+    'marvelous-land-of-oz': dict(repo='The-Marvelous-Land-of-Oz_54', start=r'^\d+\s{5,}Tip Manufactures', chap=r'^\d+\s{5,}\S.+$', drop=r'(?i)^(\d+|(\d+\s+)?(full page )?line-art drawing\.?)$',
+        title=None),
+    'four-feathers': dict(repo='The-Four-Feathers_18883', start=r'^CHAPTER I$', start_n=0, end=r'^THE COURTSHIP OF MAURICE BUCKLER$', drop_para=r'^By A\. E\. W\. Mason$',
+        chap=rf'^CHAPTER {R}$', sub=True),
+    'main-street': dict(repo='Main-Street_543', start=r'^CHAPTER I$', chap=rf'^CHAPTER {R}$', drop=rf'^{R}$'),
+    'ozma-of-oz': dict(repo='Ozma-of-Oz_486', start=r'^1\.  The Girl in the Chicken Coop$', start_n=-1, chap=r'^\d+\.  .+$',
+        title=lambda h, s: re.sub(r'^(\d+)\.\s+(.+)$', r'Chapter \1 · \2', h)),
+})
+
+
+def _oz_titles():
+    n = {'i': 0}
+
+    def f(h, s):
+        n['i'] += 1
+        return f"Chapter {n['i']} · {re.sub(r'^\d+\s+', '', h)}"
+    return f
+
+
+CONFIG['marvelous-land-of-oz']['title'] = _oz_titles()
