@@ -389,3 +389,28 @@ CONFIG.update({
     'three-impostors': dict(repo='The-Three-Impostorsor-The-Transmutations_35517', start=r'^PROLOGUE\.$', end=r'^THE END\.$', chap=IMP,
         head_wrap=True, title=lambda h, s: title_case(h)),
 })
+
+NUMWORD = {'ONE': 'One', 'TWO': 'Two', 'THREE': 'Three'}
+
+CONFIG.update({
+    # ---------- Step L ----------
+    'sylvias-lovers': dict(repo='Sylvia-s-Lovers---Complete_4537', start=r'^CHAPTER I$', end=r'^THE END\.$', chap=rf'^CHAPTER {R}\.?$', sub=True,
+        drop=r'^(VOL\. [IV]+\.?|VOLUME [IV]+\.?)$', title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")} · {title_case(s)}'),
+    'rob-roy': dict(repo='Rob-Roy---Complete_7025', start=r'^VOLUME ONE$', end=r'^NOTES TO ROB ROY\.$', sec=r'^VOLUME (ONE|TWO|THREE)$',
+        chap=r'^(CHAPTER [A-Z-]+\.?|POSTSCRIPT\.)$', noprefix=r'^Postscript$', drop_para=r'^(\* |END OF VOLUME|ROB ROY$)',
+        sec_title=lambda h: 'Volume ' + NUMWORD[h.split()[1]], title=lambda h, s: title_case(h)),
+    'warlord-of-mars': dict(repo='Warlord-of-Mars_68', start=r'^ON THE RIVER ISS$', chap=r'^[A-Z][A-Z ,’\'-]{3,}$', title=lambda h, s: title_case(h)),
+    'our-mutual-friend': dict(repo='Our-Mutual-Friend_883', start=r'^Chapter 1$', end=r'^POSTSCRIPT$', sec=r'^BOOK THE [A-Z]+ -- .+$',
+        chap=r'^Chapter \d+$', sub=True, first_sec='Book I',
+        sec_title=lambda h: 'Book ' + {'FIRST': 'I', 'SECOND': 'II', 'THIRD': 'III', 'FOURTH': 'IV'}[h.split()[2].rstrip('.')]),
+    'fathers-and-sons': dict(repo='Fathers-and-Sons_47935', start=r'^I$', chap=rf'^{R}$', title=lambda h, s: 'Chapter ' + h),
+    'annes-house-of-dreams': dict(repo='Anne-s-House-of-Dreams_544', start=r'^CHAPTER 1$', chap=r'^CHAPTER \d+$', sub=True),
+    'big-bow-mystery': dict(repo='The-Big-Bow-Mystery_28164', start=r'^CHAPTER I\.$', end=r'^THE END\.$', chap=rf'^CHAPTER {R}\.$',
+        title=lambda h, s: 'Chapter ' + h.split()[1].rstrip('.')),
+    'house-on-the-borderland': dict(repo='The-House-on-the-Borderland_10002', start=r'^_I_$', chap=rf'^_{R}_$', sub=True,
+        title=lambda h, s: f'Chapter {h.strip("_")} · {title_case(s)}'),
+    'shirley': dict(repo='Shirley_30486', start=r'^CHAPTER I\.$', end=r'^THE END\.$', inline=r'\s\[fairy\]', chap=rf'^CHAPTER {R}\.$', sub=True,
+        title=lambda h, s: f'Chapter {h.split()[1].rstrip(".")} · {title_case(s)}'),
+    'rupert-of-hentzau': dict(repo='Rupert-of-Hentzau--From-The-Memoirs-of-Fritz-Von-Tarlenheim--13-Sequel-to-The-Prisoner-of-Zend__1145',
+        start=r'^CHAPTER I\. ', chap=rf'^CHAPTER {R}\. .+$', head_wrap=True, title=roman_title(sep=r'\.\s+')),
+})
