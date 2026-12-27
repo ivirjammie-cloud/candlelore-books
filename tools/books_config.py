@@ -361,3 +361,31 @@ CONFIG.update({
     'phoenix-and-the-carpet': dict(repo='The-Phoenix-and-the-Carpet_836', start=r'^CHAPTER 1\. THE EGG$', chap=r'^CHAPTER \d+\. .+$',
         title=roman_title(sep=r'\.\s+')),
 })
+
+# ====================== Second batch (same day) ======================
+SILENCE = ['A PSYCHICAL INVASION', 'ANCIENT SORCERIES', 'THE NEMESIS OF FIRE', 'SECRET WORSHIP', 'THE CAMP OF THE DOG']
+IMP = r'^(PROLOGUE|ADVENTURE OF [A-Z .’\'-]+|THE ENCOUNTER OF THE PAVEMENT|NOVEL OF [A-Z .’\'-]+|STRANGE STORY OF [A-Z .’\'-]+|HISTORY OF [A-Z .’\'-]+|THE RECOVERY OF THE GOLD TIBERIUS|EPILOGUE|INCIDENT OF [A-Z .’\'-]+)\.?$'
+
+CONFIG.update({
+    # ---------- Step K ----------
+    'mystery-of-the-yellow-room': dict(repo='The-Mystery-of-the-Yellow-Room_1685', start=r'^CHAPTER I\. ', head_wrap='block',
+        chap=rf'^CHAPTER {R}\. .+$', title=lambda h, s: re.sub(rf'^CHAPTER ({R})\. (.+?)\.?$', r'Chapter \1 · \2', h)),
+    'john-silence': dict(repo='John-Silence-Physician-Extraordinary_49222', start=r'^CASE I$', start_n=1, end=r'^_?Printed by_? MORRISON', sec=r'^CASE [IV]+$',
+        chap='^(' + '|'.join(SILENCE) + ')$', drop=rf'^{R}$',
+        sec_title=lambda h: '', prefix=False, title=lambda h, s: title_case(h)),
+    'lady-susan': dict(repo='Lady-Susan_946', start=r'^I$', chap=rf'^({R}|CONCLUSION)$', sub=True,
+        title=lambda h, s: 'Conclusion' if h == 'CONCLUSION' else f'Letter {h} · {title_case(s)}'),
+    'deerslayer': dict(repo='The-Deerslayer_3285', start=r'^Chapter I\.$', chap=rf'^Chapter {R}\.?$', title=lambda h, s: h.rstrip('.')),
+    'war-in-the-air': dict(repo='The-War-in-the-Air_780', start=r'^CHAPTER I\. ', chap=rf'^(CHAPTER {R}\. .+|THE EPILOGUE)$', head_wrap=True,
+        drop=r'^\d{1,2}$', title=lambda h, s: 'Epilogue' if h == 'THE EPILOGUE' else roman_title(sep=r'\.\s+')(h, s)),
+    'little-dorrit': dict(repo='Little-Dorrit_963', start=r'^BOOK THE FIRST: POVERTY$', start_n=1, sec=r'^BOOK THE (FIRST|SECOND): .+$',
+        chap=r'^CHAPTER \d+\.? .+$', sec_title=lambda h: 'Book ' + ORDW[h.split()[2].rstrip(':')],
+        title=lambda h, s: re.sub(r'^CHAPTER (\d+)\.? (.+)$', r'Chapter \1 · \2', h)),
+    'cossacks': dict(repo='The-Cossacks--A-Tale-of-1852_4761', start=r'^Chapter I$', chap=rf'^Chapter {R}$'),
+    'anne-of-the-island': dict(repo='Anne-of-the-Island_51', start=r'^Chapter I$', chap=rf'^(Chapter )?{R}$', sub=True,
+        title=lambda h, s: f'Chapter {h.split()[-1]} · {s}'),
+    'wisdom-of-father-brown': dict(repo='The-Wisdom-of-Father-Brown_223', start=r'^ONE -- ', chap=r'^[A-Z]+\.? -- .+$',
+        title=lambda h, s: h.split(' -- ', 1)[1].strip()),
+    'three-impostors': dict(repo='The-Three-Impostorsor-The-Transmutations_35517', start=r'^PROLOGUE\.$', end=r'^THE END\.$', chap=IMP,
+        head_wrap=True, title=lambda h, s: title_case(h)),
+})
